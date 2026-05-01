@@ -31,7 +31,7 @@ export const getSetup = async() => {
             onSetup: (api) => {
                 const update = () => {
                     const details = getAccordionDetails(editor);
-                    api.setDisabled(!details);
+                    api.setEnabled(!!details);
                 };
                 editor.on('NodeChange', update);
                 editor.on('keyup', update);
@@ -47,6 +47,32 @@ export const getSetup = async() => {
             icon: 'settings',
             text: buttonText,
             onAction: () => handleAttributesAction(editor),
+            onSetup: (api) => {
+                const update = () => api.setEnabled(!!getAccordionDetails(editor));
+                editor.on('NodeChange', update);
+                update();
+                return () => editor.off('NodeChange', update);
+            },
+        });
+
+        editor.ui.registry.addContextMenu(attributesButtonName, {
+            update: (node) => {
+                const details = editor.dom.getParent(node, 'details.mce-accordion', editor.getBody());
+                return details ? attributesButtonName : '';
+            },
+        });
+
+        // Include TinyMCE's native accordion buttons alongside ours so they all
+        // appear together. Our registration wins for mce-accordion elements
+        // (registered after the native plugin), so we must carry Toggle/Delete too.
+        editor.ui.registry.addContextToolbar(attributesButtonName, {
+            predicate: (node) => {
+                const details = editor.dom.getParent(node, 'details.mce-accordion', editor.getBody());
+                return !!details;
+            },
+            items: `accordiontoggle accordionremove ${attributesButtonName}`,
+            position: 'node',
+            scope: 'node',
         });
     };
 };
