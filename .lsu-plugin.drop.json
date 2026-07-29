@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "component": "tiny_accordion",
   "path": "lib/editor/tiny/plugins/accordion",
   "versions": [
@@ -10,6 +10,5 @@
   ],
   "sourcetype": "lsu-internal",
   "provenance": "LSU_BUILT",
-  "upstream": null,
-  "lsu_patches": []
+  "upstream": null
 }
