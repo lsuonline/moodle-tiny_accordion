@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "component": "tiny_accordion",
+  "path": "lib/editor/tiny/plugins/accordion",
+  "versions": [
+    {
+      "version": "2026040600",
+      "current": true
+    }
+  ],
+  "sourcetype": "lsu-internal",
+  "provenance": "LSU_BUILT",
+  "upstream": null,
+  "lsu_patches": []
+}
