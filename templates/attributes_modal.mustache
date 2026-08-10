@@ -2,6 +2,26 @@
     @template tiny_accordion/attributes_modal
 
     Modal to edit class and optional inline style on accordion details/summary.
+
+    Context variables required for this template:
+    * elementid - id of the editor instance, used to make label/input ids unique
+    * uniqid - unique id for the form element
+    * detailsclass - current class attribute of the <details> element
+    * detailsstyle - current inline style of the <details> element
+    * summaryclass - current class attribute of the <summary> element
+    * summarystyle - current inline style of the <summary> element
+    * allowinlinestyle - whether the inline style fields are shown at all
+
+    Example context (json):
+    {
+        "elementid": "id_introeditor",
+        "uniqid": "abc123",
+        "detailsclass": "mce-accordion",
+        "detailsstyle": "border:1px solid #ccc",
+        "summaryclass": "acc-hdr",
+        "summarystyle": "font-weight:bold",
+        "allowinlinestyle": true
+    }
 }}
 {{< core/modal }}
 

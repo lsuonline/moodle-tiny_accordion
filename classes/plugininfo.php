@@ -31,8 +31,9 @@ use editor_tiny\plugin_with_menuitems;
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class plugininfo extends plugin implements plugin_with_buttons, plugin_with_configuration, plugin_with_menuitems {
-
     /**
+     * Buttons this plugin contributes to the TinyMCE toolbar.
+     *
      * @return string[]
      */
     public static function get_available_buttons(): array {
@@ -42,6 +43,8 @@ class plugininfo extends plugin implements plugin_with_buttons, plugin_with_conf
     }
 
     /**
+     * Menu items this plugin contributes to the TinyMCE menus.
+     *
      * @return string[]
      */
     public static function get_available_menuitems(): array {
