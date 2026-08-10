@@ -24,14 +24,17 @@ jobs:
       #
       # Everything else is deliberately left ON, including phpunit.
       #
-      # The plugin's previous .github/workflows/ci.yml set disable_phpunit: true,
-      # which meant nothing was ever executed. That mattered: MD-2388 shipped a
-      # call to a TinyMCE API that had been removed, and it froze every editor on
-      # the site. tests/amd_build_test.php now guards exactly that class of
-      # mistake by inspecting the built AMD bundles, and it is only worth
-      # anything if it actually runs.
+      # The plugin's previous .github/workflows/ci.yml pointed at the upstream
+      # catalyst repo rather than the LSU fork and set disable_phpunit: true, so
+      # nothing was ever executed against this plugin at all.
       #
       # tests/clean_text_test.php depends on the LSU HTMLPurifier patch in
       # lib/weblib.php (MD-2147), which a vanilla CI checkout does not have. It
       # detects that at runtime and skips rather than failing, so phpunit stays
       # green here while still running for real on a patched site.
+      #
+      # Note that nothing currently verifies that amd/build/*.min.js has been
+      # rebuilt from amd/src. Moodle serves the built bundles directly, so a
+      # source-only change is broken at runtime -- which is how MD-2388 shipped a
+      # call to a TinyMCE API removed in 7.0 and froze every editor on the site.
+      # The grunt job lints amd/src but does not check the build is current.
