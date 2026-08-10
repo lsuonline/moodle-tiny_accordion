@@ -18,6 +18,34 @@ import {attributesButtonName, component} from 'tiny_accordion/common';
 import {getAccordionDetails, handleAttributesAction} from 'tiny_accordion/ui';
 
 /**
+ * Enable or disable a TinyMCE toolbar/menu button through whichever API the
+ * running TinyMCE exposes.
+ *
+ * Why this exists (MD-2388): the toolbar button API's `setDisabled()` was
+ * deprecated in TinyMCE 6.6 and REMOVED in TinyMCE 7.0. Moodle 4.5 ships
+ * TinyMCE 7.3.0, so calling it threw a TypeError from inside `onSetup`. That
+ * throw is synchronous while the button is being attached, so it aborted
+ * TinyMCE's init promise chain before `cancelProgress()` could run - leaving
+ * every editor on the site stuck behind a permanent busy-spinner overlay.
+ * Feature-detect instead of calling a fixed name, so a future TinyMCE API
+ * change degrades quietly rather than bricking the editor. Please do not
+ * "simplify" this back to a single direct call.
+ *
+ * @param {Object} api The button API handed to onSetup.
+ * @param {boolean} enabled Whether the button should be clickable.
+ */
+const setButtonEnabled = (api, enabled) => {
+    if (api && typeof api.setEnabled === 'function') {
+        // TinyMCE 6.6+ and 7.x.
+        api.setEnabled(enabled);
+    } else if (api && typeof api.setDisabled === 'function') {
+        // TinyMCE < 7.0 fallback.
+        api.setDisabled(!enabled);
+    }
+    // Neither available: leave the button as-is rather than throwing.
+};
+
+/**
  * @returns {Promise<Function>}
  */
 export const getSetup = async() => {
@@ -30,8 +58,15 @@ export const getSetup = async() => {
             onAction: () => handleAttributesAction(editor),
             onSetup: (api) => {
                 const update = () => {
-                    const details = getAccordionDetails(editor);
-                    api.setDisabled(!details);
+                    // Never let a failure in here escape: onSetup runs inside
+                    // TinyMCE's init chain, and an uncaught throw freezes the
+                    // whole editor behind the progress overlay (MD-2388).
+                    try {
+                        const details = getAccordionDetails(editor);
+                        setButtonEnabled(api, !!details);
+                    } catch (error) {
+                        window.console.error('tiny_accordion: failed to update button state', error);
+                    }
                 };
                 editor.on('NodeChange', update);
                 editor.on('keyup', update);
