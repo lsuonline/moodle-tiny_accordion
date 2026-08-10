@@ -17,6 +17,7 @@ import {getString} from 'core/str';
 import {attributesButtonName, component} from 'tiny_accordion/common';
 import {getAccordionDetails, handleAttributesAction} from 'tiny_accordion/ui';
 
+// BEGIN LSU MD-2388 TinyMCE 7 setEnabled compatibility.
 /**
  * Enable or disable a TinyMCE toolbar/menu button through whichever API the
  * running TinyMCE exposes.
@@ -44,6 +45,7 @@ const setButtonEnabled = (api, enabled) => {
     }
     // Neither available: leave the button as-is rather than throwing.
 };
+// END LSU MD-2388 TinyMCE 7 setEnabled compatibility.
 
 /**
  * @returns {Promise<Function>}
@@ -58,6 +60,7 @@ export const getSetup = async() => {
             onAction: () => handleAttributesAction(editor),
             onSetup: (api) => {
                 const update = () => {
+                    // BEGIN LSU MD-2388 TinyMCE 7 setEnabled compatibility.
                     // Never let a failure in here escape: onSetup runs inside
                     // TinyMCE's init chain, and an uncaught throw freezes the
                     // whole editor behind the progress overlay (MD-2388).
@@ -67,6 +70,7 @@ export const getSetup = async() => {
                     } catch (error) {
                         window.console.error('tiny_accordion: failed to update button state', error);
                     }
+                    // END LSU MD-2388 TinyMCE 7 setEnabled compatibility.
                 };
                 editor.on('NodeChange', update);
                 editor.on('keyup', update);

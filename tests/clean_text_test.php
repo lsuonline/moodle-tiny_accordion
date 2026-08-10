@@ -38,6 +38,19 @@ final class clean_text_test extends \advanced_testcase {
     public function test_details_summary_class_and_style_preserved(): void {
         $this->resetAfterTest();
 
+        // This test asserts behaviour that only exists with the LSU core patch in
+        // lib/weblib.php (MD-2147), which adds details/summary to the HTMLPurifier
+        // element set. Stock Moodle strips both tags, so on an unpatched core -- a
+        // vanilla CI checkout, for instance -- this would fail for a reason that has
+        // nothing to do with this plugin. Detect the prerequisite functionally rather
+        // than by inspecting core, and skip instead of reporting a false failure.
+        if (!str_contains(clean_text('<details><summary>x</summary>y</details>', FORMAT_HTML), '<details')) {
+            $this->markTestSkipped(
+                'Core does not allow <details>/<summary> through clean_text(). '
+                . 'This needs the LSU HTMLPurifier patch in lib/weblib.php (MD-2147).'
+            );
+        }
+
         $html = '<details class="mce-accordion course-acc" style="border:1px solid #ccc" open>'
             . '<summary class="acc-hdr" style="font-weight:bold">Q</summary>'
             . '<p>Answer</p></details>';

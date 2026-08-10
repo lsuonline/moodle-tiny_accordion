@@ -1,0 +1,37 @@
+name: CI
+on:
+  # Only the trunk is listed here. A feature branch with an open pull request is
+  # already covered by the pull_request trigger below, and listing it here too
+  # fires the whole matrix TWICE for a single push, on a runner capped at 3
+  # concurrent jobs.
+  push:
+    branches: [ PLUGIN_405_MAIN ]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  ci:
+    uses: dcastr10/catalyst-moodle-workflows/.github/workflows/ci.yml@main
+    with:
+      moodle_branches: MOODLE_405_STABLE
+      min_php: '8.2'
+      # This plugin ships no behat feature files (there is no tests/behat/
+      # directory), so a behat job would only start a browser and assert
+      # nothing. PHPUnit is the meaningful suite here. Delete this flag if
+      # acceptance tests are ever added.
+      disable_behat: true
+      disable_release: true
+      disable_version_bump_check: true
+      #
+      # Everything else is deliberately left ON, including phpunit.
+      #
+      # The plugin's previous .github/workflows/ci.yml set disable_phpunit: true,
+      # which meant nothing was ever executed. That mattered: MD-2388 shipped a
+      # call to a TinyMCE API that had been removed, and it froze every editor on
+      # the site. tests/amd_build_test.php now guards exactly that class of
+      # mistake by inspecting the built AMD bundles, and it is only worth
+      # anything if it actually runs.
+      #
+      # tests/clean_text_test.php depends on the LSU HTMLPurifier patch in
+      # lib/weblib.php (MD-2147), which a vanilla CI checkout does not have. It
+      # detects that at runtime and skips rather than failing, so phpunit stays
+      # green here while still running for real on a patched site.
