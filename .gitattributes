@@ -1,0 +1,11 @@
+# Built AMD bundles are generated from amd/src/*.js by `grunt amd`. They must
+# stay committed -- Moodle serves amd/build/*.min.js to browsers, so a PR that
+# changes a source file without rebuilding is broken at runtime.
+#
+# Marking them generated tells Forgejo (and GitHub) to collapse them in the diff
+# view behind a click-to-expand, and to leave them out of the repository's
+# language statistics. This is presentation only: the files are still tracked,
+# still diffable on demand, and still reviewed by the build guards in
+# tests/amd_build_test.php.
+amd/build/*.min.js       linguist-generated=true
+amd/build/*.min.js.map   linguist-generated=true
