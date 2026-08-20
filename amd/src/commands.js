@@ -86,6 +86,43 @@ export const getSetup = async() => {
             icon: 'settings',
             text: buttonText,
             onAction: () => handleAttributesAction(editor),
+            onSetup: (api) => {
+                const update = () => {
+                    // MD-2432: this onSetup arrived with the MD-2147 presets work and originally
+                    // called api.setEnabled() directly. Route it through the MD-2388 helper and
+                    // the same try/catch: a menu item's onSetup runs in the same TinyMCE init
+                    // chain as the toolbar button's, so an uncaught throw here freezes the editor
+                    // in exactly the way MD-2388 fixed. See setButtonEnabled above.
+                    try {
+                        setButtonEnabled(api, !!getAccordionDetails(editor));
+                    } catch (error) {
+                        window.console.error('tiny_accordion: failed to update menu item state', error);
+                    }
+                };
+                editor.on('NodeChange', update);
+                update();
+                return () => editor.off('NodeChange', update);
+            },
+        });
+
+        editor.ui.registry.addContextMenu(attributesButtonName, {
+            update: (node) => {
+                const details = editor.dom.getParent(node, 'details.mce-accordion', editor.getBody());
+                return details ? attributesButtonName : '';
+            },
+        });
+
+        // Include TinyMCE's native accordion buttons alongside ours so they all
+        // appear together. Our registration wins for mce-accordion elements
+        // (registered after the native plugin), so we must carry Toggle/Delete too.
+        editor.ui.registry.addContextToolbar(attributesButtonName, {
+            predicate: (node) => {
+                const details = editor.dom.getParent(node, 'details.mce-accordion', editor.getBody());
+                return !!details;
+            },
+            items: `accordiontoggle accordionremove ${attributesButtonName}`,
+            position: 'node',
+            scope: 'node',
         });
     };
 };

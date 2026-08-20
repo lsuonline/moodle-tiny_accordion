@@ -14,10 +14,18 @@ jobs:
     with:
       moodle_branches: MOODLE_405_STABLE
       min_php: '8.2'
-      # This plugin ships no behat feature files (there is no tests/behat/
-      # directory), so a behat job would only start a browser and assert
-      # nothing. PHPUnit is the meaningful suite here. Delete this flag if
-      # acceptance tests are ever added.
+      # MD-2432: this used to say "the plugin ships no behat feature files". That
+      # is no longer true - the presets merge brought tests/behat/accordion_style_presets.feature
+      # across. It still cannot run: the feature calls five steps that are defined
+      # NOWHERE, not in this plugin and not in core --
+      #   I click on the "..." button in the editor
+      #   I select the accordion in the editor
+      #   the accordion details element should have class "..."
+      #   the accordion summary element should have class "..."
+      # It was written in April 2026 alongside the presets and, like the rest of
+      # that work, was never executed. Enabling behat today would fail on
+      # undefined steps, not on a real regression. Turn this off once
+      # tests/behat/behat_tiny_accordion.php exists -- see MD-2432.
       disable_behat: true
       disable_release: true
       disable_version_bump_check: true
