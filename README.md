@@ -39,6 +39,13 @@ Once installed, the plugin can be configured under **Site Administration → Plu
  
 > **Note:** Disabling the accordion icons only hides the toolbar buttons. The accordion plugin remains active so that existing accordion content continues to render correctly in the editor.
 
+Capabilities
+------------
+
+| Capability | Description | Default |
+| ---------- | ----------- | ------- |
+| `tiny/accordion:use` | Use the accordion plugin in the TinyMCE editor. Checked by Moodle 5.0 and later. | Authenticated user |
+
 References
 ------------
 

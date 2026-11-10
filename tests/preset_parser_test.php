@@ -42,7 +42,7 @@ final class preset_parser_test extends \advanced_testcase {
         $this->parser = new preset_parser();
     }
 
-    // ── decode() ────────────────────────────────────────────────────────────
+    // Decode() ───────────────────────────────────────────────────────────────
 
     /**
      * Empty string decodes to null.
@@ -89,7 +89,7 @@ final class preset_parser_test extends \advanced_testcase {
         $this->assertCount(1, $decoded);
     }
 
-    // ── sanitise() ──────────────────────────────────────────────────────────
+    // Sanitise() ─────────────────────────────────────────────────────────────
 
     /**
      * Rows with empty label after cleaning are skipped.
@@ -164,7 +164,7 @@ final class preset_parser_test extends \advanced_testcase {
         $this->assertSame('Good', $result[0]['label']);
     }
 
-    // ── parse() (integration of decode + sanitise) ──────────────────────────
+    // Parse() (integration of decode + sanitise) ─────────────────────────────
 
     /**
      * Valid JSON round-trips correctly through parse().
@@ -216,7 +216,7 @@ final class preset_parser_test extends \advanced_testcase {
         $this->assertSame('Also keep', $result[1]['label']);
     }
 
-    // ── serialise() ─────────────────────────────────────────────────────────
+    // Serialise() ────────────────────────────────────────────────────────────
 
     /**
      * serialise() produces valid JSON that can be round-tripped.

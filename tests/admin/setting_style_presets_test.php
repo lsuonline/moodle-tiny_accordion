@@ -49,7 +49,7 @@ final class setting_style_presets_test extends \advanced_testcase {
         );
     }
 
-    // ── write_setting() ─────────────────────────────────────────────────────
+    // Write_setting() ────────────────────────────────────────────────────────
 
     /**
      * Valid JSON is stored and returns empty string (success).
@@ -136,7 +136,7 @@ final class setting_style_presets_test extends \advanced_testcase {
         $this->assertStringNotContainsString('<script>', $stored);
     }
 
-    // ── get_setting() ───────────────────────────────────────────────────────
+    // Get_setting() ──────────────────────────────────────────────────────────
 
     /**
      * get_setting() returns previously stored value.

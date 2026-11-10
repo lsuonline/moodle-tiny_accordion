@@ -5,14 +5,16 @@ on:
   # fires the whole matrix TWICE for a single push, on a runner capped at 3
   # concurrent jobs.
   push:
-    branches: [ PLUGIN_405_MAIN ]
+    branches: [ PLUGIN_503_MAIN ]
   pull_request:
   workflow_dispatch:
 jobs:
   ci:
     uses: dcastr10/catalyst-moodle-workflows/.github/workflows/ci.yml@main
     with:
-      moodle_branches: MOODLE_405_STABLE
+      # PLUGIN_503_MAIN ships to the Moodle 5.3 line (MD-2620): test it there. The
+      # 5.x Tiny plugin.php is what checks tiny/accordion:use, so 4.5 can't catch it.
+      moodle_branches: MOODLE_503_STABLE
       min_php: '8.2'
       # MD-2432: this used to say "the plugin ships no behat feature files". That
       # is no longer true - the presets merge brought tests/behat/accordion_style_presets.feature

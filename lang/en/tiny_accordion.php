@@ -43,6 +43,7 @@ $string['settings_allowinlinestyle'] = 'Allow inline CSS in accordion attributes
 $string['settings_allowinlinestyle_desc'] = 'If enabled, authors can set inline style on the accordion container and header in the accordion attributes dialog. Prefer CSS classes and theme styles when possible.';
 $string['settings_classprefixallowlist'] = 'Accordion class prefix allow-list';
 $string['settings_classprefixallowlist_desc'] = 'Optional comma-separated list of allowed class prefixes (e.g. "accordion-,course-"). Leave empty to allow any class name that passes server-side cleaning. Classes not starting with one of these prefixes are rejected in the editor.';
+$string['accordion:use'] = 'Use TinyMCE accordion';
 $string['accordionattributes'] = 'Accordion attributes';
 $string['accordionattributestitle'] = 'Accordion attributes';
 $string['accordionattributesintro'] = 'Set optional CSS classes (recommended) or inline styles on the accordion. Use the keyboard to move the caret outside the accordion when needed.';

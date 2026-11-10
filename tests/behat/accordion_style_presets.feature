@@ -1,4 +1,4 @@
-@tiny_accordion
+@tiny @tiny_accordion
 Feature: Accordion style presets
   As an admin I can configure named style presets for accordions
   As an author I can pick a style preset when editing an accordion
