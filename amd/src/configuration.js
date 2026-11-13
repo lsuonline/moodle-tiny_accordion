@@ -75,7 +75,36 @@ const getToolbarGroup = (options) => {
 };
 
 /**
+ * Whether the given toolbar configuration already has a button somewhere.
+ *
+ * On Moodle 5.3+ core's TinyMCE `accordion` plugin registers its own toolbar buttons,
+ * so this lets us stay purely additive instead of duplicating them.
+ *
+ * @param {array|null} toolbar The current toolbar configuration
+ * @param {string} button The button name to look for
+ * @returns {boolean}
+ */
+const hasButton = (toolbar, button) => {
+    if (!toolbar) {
+        return false;
+    }
+    return toolbar.some((section) => Array.isArray(section.items) && section.items.includes(button));
+};
+
+/**
+ * Whether the given toolbar configuration already has a section with the given name.
+ *
+ * @param {array|null} toolbar The current toolbar configuration
+ * @param {string} name The section name to look for
+ * @returns {boolean}
+ */
+const hasToolbarSection = (toolbar, name) => Boolean(toolbar) && toolbar.some((section) => section.name === name);
+
+/**
  * Insert accordion buttons into the toolbar.
+ *
+ * Only adds buttons/sections that are not already present, so this stays
+ * purely additive when core (Moodle 5.3+) already provides them.
  *
  * @param {array} instanceToolbar The current toolbar configuration
  * @param {Object} options The editor options
@@ -85,22 +114,48 @@ const buildToolbar = (instanceToolbar, options) => {
     const toolbarGroup = getToolbarGroup(options);
     const includeRemove = showRemoveIcon(options);
 
+    const wantedButtons = includeRemove ? [accordionButton, accordionRemoveButton] : [accordionButton];
+    const missingButtons = wantedButtons.filter((button) => !hasButton(instanceToolbar, button));
+
+    if (missingButtons.length === 0) {
+        // Core (or an earlier plugin) already provides every button we would add.
+        return instanceToolbar;
+    }
+
     if (toolbarGroup === advancedGroup) {
-        // Create a new dedicated section after the advanced group.
-        let toolbar = addToolbarSection(instanceToolbar, accordionSection, advancedGroup, true);
-        toolbar = addToolbarButton(toolbar, accordionSection, accordionButton);
-        if (includeRemove) {
-            toolbar = addToolbarButton(toolbar, accordionSection, accordionRemoveButton);
+        // Create a dedicated section after the advanced group, unless one already exists.
+        let toolbar = instanceToolbar;
+        if (!hasToolbarSection(toolbar, accordionSection)) {
+            toolbar = addToolbarSection(toolbar, accordionSection, advancedGroup, true);
         }
+        missingButtons.forEach((button) => {
+            toolbar = addToolbarButton(toolbar, accordionSection, button);
+        });
         return toolbar;
     }
 
     // Add directly to the existing toolbar group.
-    let toolbar = addToolbarButton(instanceToolbar, toolbarGroup, accordionButton);
-    if (includeRemove) {
-        toolbar = addToolbarButton(toolbar, toolbarGroup, accordionRemoveButton);
-    }
+    let toolbar = instanceToolbar;
+    missingButtons.forEach((button) => {
+        toolbar = addToolbarButton(toolbar, toolbarGroup, button);
+    });
     return toolbar;
+};
+
+/**
+ * Whether the given menubar section already contains the given item.
+ *
+ * @param {Object|null} menu The current menu configuration
+ * @param {string} section The menu section name, e.g. 'insert'
+ * @param {string} item The menu item name to look for
+ * @returns {boolean}
+ */
+const hasMenuItem = (menu, section, item) => {
+    const items = menu?.[section]?.items;
+    if (typeof items !== 'string') {
+        return false;
+    }
+    return items.split(/\s+/).filter(Boolean).includes(item);
 };
 
 export const configure = (instanceConfig, options) => {
@@ -113,8 +168,13 @@ export const configure = (instanceConfig, options) => {
         extendedValid = extendedValid ? `${extendedValid},${accordionExtendedValidElements}` : accordionExtendedValidElements;
     }
 
-    // Insert menu: accordion insert + remove only (attributes moved to Format).
-    const insertMenuItems = `${accordionButton} ${accordionRemoveButton}`;
+    // Insert menu: always add our attributes item to Format.
+    // The accordion insert item is only added if core (Moodle 5.3+) doesn't already provide it.
+    // accordionremove has never been a valid menu item, so it is never added here.
+    const menuWithAttributes = addMenubarItem(instanceConfig.menu, 'format', attributesButtonName);
+    const menu = hasMenuItem(instanceConfig.menu, 'insert', accordionButton) ?
+        menuWithAttributes :
+        addMenubarItem(menuWithAttributes, 'insert', accordionButton);
 
     // Always register the accordion plugin so existing content renders correctly.
     const pluginsConfig = {
@@ -125,11 +185,7 @@ export const configure = (instanceConfig, options) => {
         details_serialized_state: 'collapsed',
         // eslint-disable-next-line camelcase
         extended_valid_elements: extendedValid,
-        menu: addMenubarItem(
-            addMenubarItem(instanceConfig.menu, 'insert', insertMenuItems),
-            'format',
-            attributesButtonName
-        ),
+        menu,
         contextmenu: addContextmenuItem(instanceConfig.contextmenu, attributesButtonName),
     };
 
